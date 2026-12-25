@@ -121,7 +121,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 <script>
 {
 // === НАСТРОЙКА: вставь сюда URL веб-приложения Apps Script ===
-const API='https://script.google.com/macros/s/AKfycbxHQR6gjI9GBBCAzYDuAvfN-jh34IEsGGGnNc3jc8Xrqcc0Jw6XZLvH3Vuw-rUcDOVm/exec';
+const API='https://script.google.com/macros/s/AKfycbyC1DDRtFtwGMW3h7AZXiM6GVSPQXn0UOw_SRU_3sRgb4_MAnrLwKAEtkgE5BX9owNb/exec';
 const tg=window.Telegram&&window.Telegram.WebApp; try{tg&&tg.ready();tg&&tg.expand()}catch(e){}
 function send(o){o.initData=(tg&&tg.initData)||'';o.user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
  try{return fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})}catch(e){return Promise.resolve()}}
