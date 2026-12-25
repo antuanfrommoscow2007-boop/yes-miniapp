@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YES Flowers - прототип мини-приложения</title>
+<meta name="claude:search" content="Кликабельный прототип мини-приложения цветочного магазина YES Flowers для Telegram. Можно выбрать букет по поводу и бюджету, попросить флориста подобрать букет, добавить открытку и дополнения, указать доставку и пройти до экрана статуса заказа. Бордовый и золотой фирменный стиль, экран в форме телефона.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,500;1,600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bordo:#55011A;--gold:#D8A551;--milk:#F7F1E8;--bg:light-dark(#efe6da,#1a0a0f);--card:light-dark(#fff,#2a1218);--ink:light-dark(#2b1016,#f5ece3);--mute:light-dark(#7a6266,#c7b3b3);--line:light-dark(#eadfd3,#43242b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+.serif{font-family:Lora,Georgia,serif;font-style:italic}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:28px 16px 40px;max-width:1240px;margin:0 auto}
+.side{max-width:360px;padding-top:40px}
+.side h1{font-family:Lora,serif;font-style:italic;font-weight:600;font-size:44px;line-height:1.05;margin:0 0 14px;color:var(--bordo)}
+:root[data-theme=dark] .side h1{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .side h1{color:var(--gold)}}
+.side p{color:var(--mute);margin:0 0 12px}
+.side ol{padding-left:20px;margin:0 0 14px}.side li{margin:4px 0}
+.note{font-size:13px;color:var(--mute)}
+.phone{width:390px;max-width:100%;height:800px;max-height:calc(100vh - 40px);min-height:620px;border-radius:44px;background:var(--milk);color:#2b1016;box-shadow:0 30px 80px rgba(85,1,26,.25),0 0 0 10px #1c0a0e;overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media(max-width:820px){.wrap{flex-direction:column;align-items:center;padding:12px 0 24px}.side{padding:0 18px;max-width:420px}.side h1{font-size:34px}.phone{border-radius:0;box-shadow:none;height:100svh;max-height:none;width:100%;order:-1}}
+.tg{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:var(--bordo);color:#fff}
+.tg b{font-weight:800}.tg small{display:block;opacity:.75;font-size:12px}
+.tg button{background:none;border:0;color:#fff;font-size:22px;width:44px;height:44px;margin:-8px 0 -8px -10px;cursor:pointer}
+.ava{width:36px;height:36px;border-radius:50%;background:var(--bordo);border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Lora,serif;font-style:italic;font-weight:600;flex:none}
+.scr{flex:1;overflow-y:auto;padding:0 0 110px}
+.main{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(transparent,var(--milk) 30%)}
+.main button{width:100%;height:52px;border:0;border-radius:14px;background:var(--bordo);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.main button:disabled{opacity:.45}
+.main button:focus-visible,.chip:focus-visible,.tile:focus-visible,.prod:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<div class="wrap">
+<div class="phone" id="phone">
+  <div class="tg"><button id="back" aria-label="Назад" hidden>‹</button><div class="ava" style="font-size:10px;letter-spacing:.5px">YES</div><div><b>YES Flowers</b><small>мини-приложение</small></div></div>
+  <div class="scr" id="scr"></div>
+  <div class="main" id="mainbar"><button id="mainbtn"></button></div>
+</div>
+<style>
+.hero{position:relative;height:300px;background:#1c0a0e url(img/b5.jpg) center/cover;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:20px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(40,0,12,.85))}
+.hero *{position:relative}
+.hero h2{font-family:Lora,serif;font-style:italic;font-weight:600;font-size:34px;line-height:1.05;margin:0 0 6px}
+.hero p{margin:0;opacity:.9;font-size:15px}
+.promo{margin:14px 16px 0;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #eadfd3;font-size:14px}
+.promo b{color:var(--bordo)}
+.sec{padding:18px 16px 0}
+.sec h3{margin:0 0 10px;font-size:17px}
+.big{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:16px;border-radius:16px;border:0;background:var(--bordo);color:#fff;cursor:pointer}
+.big .serif{font-size:22px;line-height:1.1;display:block}
+.big small{opacity:.8}
+.big i{margin-left:auto;font-style:normal;color:var(--gold);font-size:24px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{padding:14px 8px;border-radius:14px;border:1px solid #eadfd3;background:#fff;font-weight:700;font-size:14px;cursor:pointer;min-height:58px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;scrollbar-width:none}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid #d9c8b6;background:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--bordo);border-color:var(--bordo);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 16px}
+.prod{border:0;padding:0;background:#fff;border-radius:16px;overflow:hidden;text-align:left;cursor:pointer}
+.prod img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.prod div{padding:8px 10px 10px;font-size:14px;line-height:1.3}
+.prod b{display:block;font-size:15px;margin-top:2px}
+.demo{font-size:12px;color:#8a7476;padding:0 16px}
+</style>
+<div class="side">
+  <h1>Букет за минуту, не выходя из Telegram</h1>
+  <p>Кликабельный прототип мини-приложения YES Flowers. Нажимайте как в настоящем приложении: экран с телефоном работает.</p>
+  <ol>
+    <li>«Подобрать за меня» - главная фишка: флорист присылает 3 варианта и текст открытки.</li>
+    <li>Каталог по поводу и бюджету.</li>
+    <li>Открытка, дополнения, доставка, оплата СБП.</li>
+    <li>Статусы с фото букета до отправки.</li>
+  </ol>
+  <p class="note">Фото - из исходников магазина. Названия и цены букетов в прототипе условные, их заменит реальный каталог.</p>
+</div>
+</div>
+<style>
+.pimg{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.pbody{padding:16px}
+.pbody h2{margin:0;font-size:22px;line-height:1.2}
+.price{font-size:24px;font-weight:800;color:var(--bordo);margin:6px 0 10px}
+.pbody p{margin:0 0 10px;font-size:15px;color:#5d4549}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:8px 0 0}
+.kv dt{color:#8a7476}.kv dd{margin:0}
+.f{padding:0 16px}
+.f label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.f input,.f textarea,.f select{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid #d9c8b6;background:#fff;font-size:16px}
+.f textarea{height:84px;padding:12px 14px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;margin:12px 0 0;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--bordo)}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.tpl{display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0 0;border-radius:12px;border:1px dashed #cdb79f;background:#fffaf3;font-size:14px;cursor:pointer;min-height:44px}
+.sum{margin:16px;padding:14px;border-radius:14px;background:#fff;font-size:15px}
+.sum div{display:flex;justify-content:space-between;margin:4px 0}
+.sum .t{font-weight:800;font-size:18px;border-top:1px solid #eadfd3;padding-top:8px;margin-top:8px}
+.msg{margin:12px 16px;padding:12px 14px;border-radius:16px 16px 16px 4px;background:#fff;font-size:15px;max-width:88%}
+.msg.me{margin-left:auto;border-radius:16px 16px 4px 16px;background:#f3dfc6}
+.opt{display:flex;gap:10px;align-items:center;margin:8px 16px;padding:8px;border-radius:14px;background:#fff;border:2px solid transparent;cursor:pointer;width:calc(100% - 32px);text-align:left}
+.opt[aria-pressed=true]{border-color:var(--bordo)}
+.opt img{width:72px;height:90px;object-fit:cover;border-radius:10px}
+.steps{margin:8px 16px;padding:0;list-style:none}
+.steps li{position:relative;padding:0 0 18px 34px}
+.steps li::before{content:"";position:absolute;left:8px;top:4px;width:14px;height:14px;border-radius:50%;background:#d9c8b6}
+.steps li::after{content:"";position:absolute;left:14px;top:20px;bottom:0;width:2px;background:#e6d8c8}
+.steps li:last-child::after{display:none}
+.steps li.on::before{background:var(--bordo);box-shadow:0 0 0 4px rgba(85,1,26,.15)}
+.steps small{display:block;color:#8a7476}
+.ok{padding:28px 16px 6px;text-align:center}
+.ok h2{font-family:Lora,serif;font-style:italic;font-size:30px;margin:0 0 6px;color:var(--bordo)}
+</style>
+<script>
+{
+// === НАСТРОЙКА: вставь сюда URL веб-приложения Apps Script ===
+const API='PASTE_APPS_SCRIPT_URL';
+const tg=window.Telegram&&window.Telegram.WebApp; try{tg&&tg.ready();tg&&tg.expand()}catch(e){}
+function send(o){o.initData=(tg&&tg.initData)||'';o.user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
+ try{return fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})}catch(e){return Promise.resolve()}}
+const P=[
+ {id:1,n:'Красное и белое',p:12900,img:'b1',occ:['love','bday','ny'],c:'51 роза: красные и белые, белая упаковка',s:'~50 см'},
+ {id:2,n:'Пионовый вечер',p:8900,img:'b2',occ:['love','mom','sorry'],c:'Пионы сиреневые, 15 шт',s:'~40 см'},
+ {id:3,n:'101 роза',p:19900,img:'b3',occ:['love','bday','sorry'],c:'101 роза, красные и белые',s:'~60 см'},
+ {id:4,n:'Тёплая корзина',p:11500,img:'b4',occ:['mom','bday','just'],c:'Розы, гортензия, хризантемы, гвоздика',s:'корзина 45 см'},
+ {id:5,n:'Розовая эйфория',p:9900,img:'b5',occ:['love','just','bday'],c:'Гортензия, пионовидные и кустовые розы',s:'~45 см'},
+ {id:6,n:'Пудровое облако',p:7900,img:'b6',occ:['just','mom','sorry'],c:'Кустовые розы двух оттенков',s:'~40 см'},
+ {id:7,n:'Яркий микс',p:8500,img:'b7',occ:['bday','just','ny'],c:'Розы, гортензия, гвоздика, маттиола',s:'~45 см'},
+ {id:8,n:'Сад в цвету',p:6900,img:'b8',occ:['mom','just','ny'],c:'Кустовые и пионовидные розы',s:'~35 см'}];
+const OCC=[['bday','День рождения'],['love','Любимой'],['mom','Маме'],['sorry','Извиниться'],['just','Просто так'],['ny','Новый год']];
+const BUD=[['all','Любой бюджет',0,1e9],['b1','до 8 000',0,8000],['b2','8-12 000',8000,12000],['b3','от 12 000',12000,1e9]];
+const ADD=[['card','Открытка',0],['ball','Шары',1200],['sweet','Сладости',1500],['vase','Ваза',1900],['toy','Мишка',2200]];
+const CARD={bday:['С днём рождения! Пусть этот год будет таким же ярким, как эти цветы.','Просто напоминаю: ты лучшая. С днём рождения!','Расти, цвети и ничего не бойся. Обнимаю.'],love:['Без повода. Просто потому что ты у меня есть.','Ты - мой самый красивый букет. Люблю.','Хотел сказать много, а сказал цветами.'],mom:['Мама, спасибо за всё. Эти цветы - тебе.','Самой тёплой маме - самые нежные цветы.','Люблю тебя. Скоро приеду.'],sorry:['Я был неправ. Прости меня.','Слова у меня получились хуже, чем цветы. Прости.','Давай мириться?'],just:['Просто так. Хорошего дня!','Пусть этот день будет немного лучше.','Увидел - вспомнил тебя.'],ny:['С Новым годом! Пусть он будет цветущим.','Пусть всё задуманное сбудется. С праздником!','Тепла и света в новом году.']};
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const S={v:'home',occ:null,bud:'all',prod:null,adds:[],text:'',anon:false,surp:true,stack:[],pick:null,conc:{}};
+const $=i=>document.getElementById(i), scr=$('scr'), btn=$('mainbtn'), bar=$('mainbar');
+const go=(v,push=true)=>{if(push)S.stack.push(S.v);S.v=v;render();scr.scrollTop=0};
+$('back').onclick=()=>{if(S.stack.length){S.v=S.stack.pop();render()}};
+const img=k=>`img/${k}.jpg`;
+const prod=id=>P.find(x=>x.id===id);
+const occName=k=>(OCC.find(o=>o[0]===k)||['','Любой повод'])[1];
+function total(){const p=prod(S.prod);if(!p)return 0;const a=S.adds.reduce((s,k)=>s+ADD.find(x=>x[0]===k)[2],0);return p.p+a-500}
+const V={
+home(){bar.hidden=true;return `<div class="hero"><h2>Не знаете, что сказать?<br>Мы знаем.</h2><p>Подберём букет и текст открытки за 5 минут</p></div>
+<div class="promo"><b>−500 ₽</b> на первый заказ в приложении · доставка 7:00-00:00</div>
+<div class="sec"><button class="big" data-go="concierge"><span><span class="serif">Подобрать за меня</span><small>Расскажите, кому и зачем - флорист пришлёт 3 варианта</small></span><i>→</i></button></div>
+<div class="sec"><h3>Или выберите повод</h3><div class="tiles">${OCC.map(o=>`<button class="tile" data-occ="${o[0]}">${o[1]}</button>`).join('')}</div></div>
+<div class="sec"><h3>Хиты недели</h3></div><div class="grid">${P.slice(0,4).map(card).join('')}</div><p class="demo">Названия и цены - условные, для прототипа</p>`},
+catalog(){bar.hidden=true;const b=BUD.find(x=>x[0]===S.bud);const list=P.filter(p=>(!S.occ||p.occ.includes(S.occ))&&p.p>=b[2]&&p.p<b[3]);
+return `<div class="sec"><h3>${occName(S.occ)}</h3></div><div class="chips">${OCC.map(o=>`<button class="chip" data-occ2="${o[0]}" aria-pressed="${S.occ===o[0]}">${o[1]}</button>`).join('')}</div>
+<div class="chips" style="margin-top:8px">${BUD.map(o=>`<button class="chip" data-bud="${o[0]}" aria-pressed="${S.bud===o[0]}">${o[1]}</button>`).join('')}</div>
+<div class="grid">${list.length?list.map(card).join(''):'<p>Нет букетов в этом бюджете - попробуйте «Подобрать за меня»</p>'}</div>`},
+product(){const p=prod(S.prod);bar.hidden=false;btn.disabled=false;btn.textContent='Выбрать за '+rub(p.p);btn.onclick=()=>{S.text=S.text||CARD[S.occ||p.occ[0]][0];go('extras')};
+return `<img class="pimg" src="${img(p.img)}" alt="${p.n}"><div class="pbody"><h2>${p.n}</h2><div class="price">${rub(p.p)}</div>
+<p>Соберём этот букет сегодня. Перед отправкой пришлём фото - доставим только после вашего «да».</p>
+<dl class="kv"><dt>Состав</dt><dd>${p.c}</dd><dt>Размер</dt><dd>${p.s}</dd><dt>Замена</dt><dd>флорист может заменить цветок на такой же по тону</dd></dl></div>`},
+concierge(){bar.hidden=false;const c=S.conc;btn.textContent='Отправить флористу';btn.disabled=!(c.who&&c.occ);btn.onclick=()=>{send({type:'pick',conc:S.conc});go('conc2')};
+return `<div class="sec"><h3>Подберём букет за вас</h3><p style="margin:0;color:#5d4549;font-size:15px">4 вопроса - и флорист пришлёт 3 варианта с ценой и текстом открытки в этот чат.</p></div>
+<div class="f"><label for="cWho">Кому дарите?</label><input id="cWho" placeholder="Например: девушке, маме, коллеге" value="${c.who||''}">
+<label for="cOcc">Повод</label><select id="cOcc"><option value="">Выберите</option>${OCC.map(o=>`<option value="${o[0]}" ${c.occ===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+<label for="cBud">Бюджет</label><select id="cBud">${BUD.map(o=>`<option value="${o[0]}" ${c.bud===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+<label for="cAbout">Пара слов о человеке</label><textarea id="cAbout" placeholder="Любит нежные цвета, не любит лилии, у нас 3 года">${c.about||''}</textarea></div>`},
+conc2(){bar.hidden=false;const c=S.conc;const b=BUD.find(x=>x[0]===(c.bud||'all'));let list=P.filter(p=>p.occ.includes(c.occ)&&p.p>=b[2]&&p.p<b[3]);if(list.length<3)list=list.concat(P.filter(p=>!list.includes(p))).slice(0,3);else list=list.slice(0,3);
+btn.textContent=S.pick?'Беру этот':'Выберите вариант';btn.disabled=!S.pick;btn.onclick=()=>{S.prod=S.pick;S.occ=c.occ;S.text=CARD[c.occ][0];go('extras')};
+return `<div class="msg me">${escapeHtml(c.who||'')} · ${occName(c.occ)} · ${b[1]}${c.about?'<br>'+escapeHtml(c.about):''}</div>
+<div class="msg">Здравствуйте! Это флорист YES Flowers. Вот 3 варианта под ваш запрос - и к каждому есть текст открытки:</div>
+${list.map((p,i)=>`<button class="opt" data-pick="${p.id}" aria-pressed="${S.pick===p.id}"><img src="${img(p.img)}" alt=""><span><b>${p.n}</b><br>${rub(p.p)}<br><small style="color:#8a7476">«${CARD[c.occ][i%3]}»</small></span></button>`).join('')}
+<p class="demo">В реальном приложении ответ приходит от флориста в течение 5 минут</p>`},
+extras(){const p=prod(S.prod);bar.hidden=false;btn.disabled=false;btn.textContent='Дальше: доставка';btn.onclick=()=>go('delivery');const occ=S.occ||p.occ[0];
+return `<div class="sec"><h3>Открытка</h3></div><div class="f"><textarea id="cardText" aria-label="Текст открытки">${escapeHtml(S.text)}</textarea>
+${CARD[occ].map(t=>`<button class="tpl" data-tpl="${encodeURIComponent(t)}">${t}</button>`).join('')}</div>
+<div class="sec"><h3>Добавить к букету</h3><div class="add">${ADD.slice(1).map(a=>`<button class="chip" data-add="${a[0]}" aria-pressed="${S.adds.includes(a[0])}">${a[1]} +${rub(a[2])}</button>`).join('')}</div></div>
+${summary()}`},
+delivery(){bar.hidden=false;btn.disabled=false;btn.textContent='Дальше: '+rub(total());btn.onclick=()=>{if(!$('dAddr').value.trim()){$('dAddr').focus();$('dAddr').style.borderColor='#55011A';return}S.del={date:$('dDate').value,slot:$('dSlot').value,addr:$('dAddr').value.trim(),name:$('dName').value.trim(),tel:$('dTel').value.trim()};go('pay')};
+const d=new Date();const day=i=>{const x=new Date(d);x.setDate(d.getDate()+i);return x.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})};
+return `<div class="f"><label for="dDate">Когда</label><select id="dDate">${[0,1,2,3].map(i=>`<option>${i===0?'Сегодня, ':i===1?'Завтра, ':''}${day(i)}</option>`).join('')}</select>
+<label for="dSlot">Интервал</label><select id="dSlot">${['10:00-13:00','13:00-16:00','16:00-19:00','19:00-22:00','22:00-00:00'].map(s=>`<option>${s}</option>`).join('')}</select>
+<label for="dAddr">Адрес</label><input id="dAddr" placeholder="Улица, дом, квартира">
+<label for="dName">Имя получателя</label><input id="dName" placeholder="Анна">
+<label for="dTel">Телефон получателя</label><input id="dTel" type="tel" inputmode="tel" placeholder="+7">
+<label class="chk"><input type="checkbox" id="dSurp" ${S.surp?'checked':''}> Сюрприз - не звонить получателю заранее</label>
+<label class="chk"><input type="checkbox" id="dAnon" ${S.anon?'checked':''}> Анонимно - не называть отправителя</label></div>${summary()}`},
+pay(){bar.hidden=false;btn.disabled=false;btn.textContent='Оформить заказ';btn.onclick=()=>{const p=prod(S.prod);btn.disabled=true;
+ send({type:'order',prod:p.n,price:p.p,occ:occName(S.occ),adds:S.adds.filter(k=>k!=='card').map(k=>{const a=ADD.find(x=>x[0]===k);return a[1]+' '+a[2]}),text:S.text,del:S.del||{},surp:S.surp,anon:S.anon,total:total()}).finally(()=>{S.stack=[];go('done',false)})};
+return `<div class="sec"><h3>Оплата</h3><p style="color:#5d4549;font-size:15px;margin:0">Демо-версия: онлайн-оплата подключается следующим этапом. Сейчас заказ уходит менеджеру.</p></div>${summary()}<p class="demo">Деньги не списываются</p>`},
+done(){bar.hidden=false;btn.disabled=false;btn.textContent='Вернуться в каталог';btn.onclick=()=>{Object.assign(S,{occ:null,bud:'all',prod:null,adds:[],text:'',pick:null,conc:{}});S.stack=[];go('home',false)};
+const p=prod(S.prod);return `<div class="ok"><h2>Заказ принят</h2><p style="margin:0">${p.n} · ${rub(total())}</p></div>
+<ul class="steps"><li class="on"><b>Заказ принят</b><small>флорист начал собирать</small></li><li><b>Фото букета перед отправкой</b><small>пришлём в этот чат - ждём ваше «да»</small></li><li><b>Курьер в пути</b><small>с номером курьера</small></li><li><b>Вручено</b><small>с фото вручения, если получатель не против</small></li></ul>
+<div class="msg">Хотите, напомню об этой дате через год? <b>Да, напомнить</b></div>`}
+};
+function card(p){return `<button class="prod" data-prod="${p.id}"><img src="${img(p.img)}" alt="${p.n}" loading="lazy"><div>${p.n}<b>${rub(p.p)}</b></div></button>`}
+function summary(){const p=prod(S.prod);if(!p)return '';return `<div class="sum"><div><span>${p.n}</span><span>${rub(p.p)}</span></div>${S.adds.map(k=>{const a=ADD.find(x=>x[0]===k);return `<div><span>${a[1]}</span><span>${rub(a[2])}</span></div>`}).join('')}<div><span>Скидка на первый заказ</span><span>−500 ₽</span></div><div><span>Доставка</span><span>0 ₽</span></div><div class="t"><span>Итого</span><span>${rub(total())}</span></div></div>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){scr.innerHTML=V[S.v]();$('back').hidden=!S.stack.length;
+ try{window.claude?.hot?.snapshot?.(()=>({v:S.v,occ:S.occ,bud:S.bud,prod:S.prod,adds:S.adds,text:S.text,pick:S.pick,conc:S.conc,stack:S.stack}))}catch(e){}}
+scr.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.go)go(d.go);
+ else if(d.occ){S.occ=d.occ;go('catalog')}
+ else if(d.occ2){S.occ=S.occ===d.occ2?null:d.occ2;render()}
+ else if(d.bud){S.bud=d.bud;render()}
+ else if(d.prod){S.prod=+d.prod;go('product')}
+ else if(d.pick){S.pick=+d.pick;render()}
+ else if(d.tpl){S.text=decodeURIComponent(d.tpl);$('cardText').value=S.text}
+ else if(d.add){S.adds=S.adds.includes(d.add)?S.adds.filter(x=>x!==d.add):S.adds.concat(d.add);const y=scr.scrollTop;render();scr.scrollTop=y}
+});
+scr.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='cardText')S.text=t.value;
+ if(t.id==='cWho'){S.conc.who=t.value;btn.disabled=!(S.conc.who&&S.conc.occ)}
+ if(t.id==='cAbout')S.conc.about=t.value;
+});
+scr.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='cOcc'){S.conc.occ=t.value;btn.disabled=!(S.conc.who&&S.conc.occ)}
+ if(t.id==='cBud')S.conc.bud=t.value;
+ if(t.id==='dSurp')S.surp=t.checked; if(t.id==='dAnon')S.anon=t.checked;
+});
+const start=d=>{if(d&&d.v&&V[d.v])Object.assign(S,d);render()};
+try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})}catch(e){render()}
+}
+</script>
+</body>
+</html>
